@@ -1,0 +1,62 @@
+'use strict';
+const { Model } = require('sequelize');
+
+module.exports = (sequelize, DataTypes) => {
+    class Book extends Model {
+        /**
+         * Helper method for defining associations.
+         * This method is not a part of Sequelize lifecycle.
+         * The `models/index` file will call this method automatically.
+         */
+        static associate(models) {
+            Book.hasMany(models.BorrowLog, {
+                foreignKey: 'bookId',
+                as: 'borrowLogs'
+            });
+        }
+    }
+
+    Book.init({
+        id: {
+            type: DataTypes.INTEGER,
+            primaryKey: true,
+            autoIncrement: true
+        },
+        title: {
+            type: DataTypes.STRING,
+            allowNull: false,
+            validate: {
+                notEmpty: {
+                    msg: 'Title cannot be empty'
+                }
+            }
+        },
+        author: {
+            type: DataTypes.STRING,
+            allowNull: false,
+            validate: {
+                notEmpty: {
+                    msg: 'Author cannot be empty'
+                }
+            }
+        },
+        stock: {
+            type: DataTypes.INTEGER,
+            allowNull: false,
+            defaultValue: 0,
+            validate: {
+                min: {
+                    args: [0],
+                    msg: 'Stock cannot be negative'
+                }
+            }
+        }
+    }, {
+        sequelize,
+        modelName: 'Book',
+        tableName: 'books',
+        timestamps: true
+    });
+
+    return Book;
+};
